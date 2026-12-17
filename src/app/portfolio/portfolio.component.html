@@ -81,13 +81,13 @@
         <tbody>
           @for (p of positions(); track p.coinId) {
             <tr>
-              <td class="nombre" data-label="Moneda">{{ p.symbol }} <span class="texto-suave">{{ p.name }}</span></td>
+              <td class="nombre" data-label="Moneda"><span>{{ p.symbol }} <span class="texto-suave">{{ p.name }}</span></span></td>
               <td class="num" data-label="Cantidad">{{ p.quantity }}</td>
               <td class="num" data-label="Costo prom.">{{ money(p.avgCostUsd) }}</td>
               <td class="num" data-label="Precio">{{ m(p.priceUsd) }}</td>
               <td class="num" data-label="Valor">{{ m(p.valueUsd) }}</td>
               <td class="num" data-label="P/L no realizado">
-                <span [class]="'tendencia ' + tone(p.unrealizedPnlUsd)">{{ sm(p.unrealizedPnlUsd) }}@if (p.unrealizedPct !== null) { ({{ pct(p.unrealizedPct) }}) }</span>
+                <span [class]="'tendencia ' + tone(p.unrealizedPnlUsd)"><span>{{ sm(p.unrealizedPnlUsd) }}</span>@if (p.unrealizedPct !== null) { <span>({{ pct(p.unrealizedPct) }})</span> }</span>
               </td>
               <td class="num" data-label="P/L realizado"><span [class]="'tendencia ' + tone(p.realizedPnlUsd)">{{ sm(p.realizedPnlUsd) }}</span></td>
             </tr>

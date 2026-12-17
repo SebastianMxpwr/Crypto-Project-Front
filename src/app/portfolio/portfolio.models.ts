@@ -1,9 +1,9 @@
 export type Side = 'buy' | 'sell';
 
 export interface PortfolioTrade {
-  id: number; coinId: string; side: Side; quantity: number; priceUsd: number; executedAt: number; // ms
+  id: number; coinId: string; side: Side; quantity: number; priceUsd: number; executedAt: string; // ISO 8601
 }
-export interface TradeRequest { coinId: string; side: Side; quantity: number; priceUsd?: number; executedAt?: number }
+export interface TradeRequest { coinId: string; side: Side; quantity: number; priceUsd?: number; executedAt?: string }
 
 export interface Position {
   coinId: string; symbol: string; name: string; quantity: number; avgCostUsd: number; costBasisUsd: number;

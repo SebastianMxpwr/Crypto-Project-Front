@@ -80,11 +80,11 @@ export class PortfolioComponent {
   protected async submit(): Promise<void> {
     if (this.form.invalid || this.busy()) return;
     const f = this.form.getRawValue();
-    const req: { coinId: string; side: Side; quantity: number; priceUsd?: number; executedAt?: number } = {
+    const req: { coinId: string; side: Side; quantity: number; priceUsd?: number; executedAt?: string } = {
       coinId: f.coinId, side: f.side, quantity: f.quantity!,
     };
     if (f.priceUsd !== null && String(f.priceUsd) !== '') req.priceUsd = f.priceUsd;
-    if (f.executedAt) req.executedAt = new Date(f.executedAt).getTime();
+    if (f.executedAt) req.executedAt = new Date(f.executedAt).toISOString();
     await this.act(() => this.api.add(req), () => this.form.patchValue({ quantity: null, priceUsd: null, executedAt: '' }));
   }
 
