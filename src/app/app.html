@@ -4,6 +4,12 @@
     <a class="opcion" routerLink="/" routerLinkActive="activa" [routerLinkActiveOptions]="{ exact: true }">
       <span class="icono" aria-hidden="true">dashboard</span> Tablero
     </a>
+    <a class="opcion" routerLink="/bot" routerLinkActive="activa">
+      <span class="icono" aria-hidden="true">smart_toy</span> Bot
+    </a>
+    <a class="opcion" routerLink="/backtest" routerLinkActive="activa">
+      <span class="icono" aria-hidden="true">query_stats</span> Backtest
+    </a>
     <button type="button" class="btn btn-secundario tema" (click)="toggleTheme()">
       <span class="icono" aria-hidden="true">contrast</span> Cambiar tema
     </button>

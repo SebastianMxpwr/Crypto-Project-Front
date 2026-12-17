@@ -85,3 +85,51 @@ a { color: var(--pv-primario); }
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-thumb { background: var(--pv-cafe-medio); border-radius: 999px; }
+
+/* Formularios */
+.formulario { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; align-items: start; }
+.campo { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+.campo label, .campo legend { font-weight: 700; font-size: .9rem; }
+.campo input, .campo select { min-height: 44px; padding: .5rem .8rem; border: 1px solid transparent; border-radius: var(--pv-radio); background: var(--pv-campo); color: var(--pv-texto); box-shadow: var(--pv-hundido); font: inherit; width: 100%; }
+.campo input:focus-visible, .campo select:focus-visible { outline: none; box-shadow: var(--pv-hundido-foco); border-color: var(--pv-primario); }
+.campo input:disabled, .campo select:disabled { opacity: .6; cursor: not-allowed; }
+.campo .ayuda { margin: 0; font-size: .82rem; color: var(--pv-texto-suave); }
+.campo .error { margin: 0; font-size: .85rem; font-weight: 600; color: var(--pv-error); }
+fieldset.campo { border: none; padding: 0; margin: 0; grid-column: 1 / -1; }
+.opcion-radio { display: flex; align-items: flex-start; gap: .5rem; }
+.opcion-radio input { width: auto; min-height: 0; margin-top: .25rem; accent-color: var(--pv-primario); }
+.acciones { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+.btn-primario { background: var(--pv-primario-fondo); color: var(--pv-sobre-primario); box-shadow: var(--pv-sombra-primario); }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+
+/* Métricas, insignias y riesgo */
+.metricas { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin: 0; }
+.metrica { background: var(--pv-superficie); border-radius: var(--pv-radio); box-shadow: var(--pv-sombra-chip); padding: .8rem 1rem; }
+.metrica dt { font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--pv-texto-suave); }
+.metrica dd { margin: .2rem 0 0; font-size: 1.3rem; font-weight: 800; }
+.metrica dd.aparte { font-size: .82rem; font-weight: 600; color: var(--pv-texto-suave); }
+.metrica dd.pos { color: var(--pv-exito); }
+.metrica dd.neg { color: var(--pv-error); }
+.insignia { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .8rem; border-radius: 999px; font-weight: 800; background: var(--pv-superficie-alt); }
+.insignia.corriendo { color: var(--pv-exito); background: var(--pv-exito-suave); }
+.insignia.apagado { color: var(--pv-error); background: var(--pv-error-suave); }
+.barra { height: .8rem; border-radius: 999px; background: var(--pv-campo); box-shadow: var(--pv-hundido); overflow: hidden; }
+.barra > span { display: block; height: 100%; background: var(--pv-exito); transition: width .3s; }
+.barra.alta > span { background: var(--pv-error); }
+.leyenda { color: var(--pv-texto-suave); font-size: .85rem; margin: 0 0 1rem; }
+.seccion { display: flex; flex-direction: column; gap: 1rem; }
+.seccion > h2 { font-size: 1.1rem; }
+.datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .5rem 1rem; margin: 0; }
+.datos dt { font-size: .8rem; font-weight: 700; color: var(--pv-texto-suave); }
+.datos dd { margin: 0; font-weight: 700; }
+.pestanas { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pestanas [aria-pressed='true'] { background: var(--pv-campo); box-shadow: var(--pv-hundido); color: var(--pv-primario); }
+
+/* Tablas que pasan a tarjetas en pantallas angostas */
+@media (max-width: 600px) {
+  .tabla-resp thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .tabla-resp, .tabla-resp tbody { display: block; }
+  .tabla-resp tr { display: block; padding: .75rem 1rem; border-bottom: 1px solid var(--pv-borde); }
+  .tabla-resp td { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .25rem 0; border: none; text-align: right; }
+  .tabla-resp td::before { content: attr(data-label); color: var(--pv-texto-suave); font-weight: 600; text-align: left; }
+}

@@ -1,0 +1,139 @@
+<header class="encabezado">
+  <div>
+    <h1>Bot de trading simulado</h1>
+    <p class="leyenda">Simulación educativa. No es asesoría financiera. No hay órdenes reales.</p>
+  </div>
+  <div class="conexion" aria-live="polite" role="status">
+    <span [class]="'led ' + (svc.connection() === 'en vivo' ? 'ok' : svc.connection() === 'sin conexión' ? 'mal' : 'espera')"></span>
+    <span>{{ svc.connection() === 'en vivo' ? 'En vivo' : svc.connection() === 'sin conexión' ? 'Sin conexión' : svc.connection() === 'reconectando' ? 'Reconectando…' : 'Conectando…' }}</span>
+  </div>
+</header>
+
+@if (svc.connection() === 'sin conexión') {
+  <p class="aviso aviso-error" role="alert">No se pudo conectar con el servidor del bot. Reintentando automáticamente…</p>
+}
+
+<section class="tarjeta" aria-labelledby="t-config">
+  <form [formGroup]="form" (ngSubmit)="start()" novalidate>
+    <h2 id="t-config">Configuración</h2>
+    <div class="formulario">
+      <fieldset class="campo">
+        <legend>Modo</legend>
+        <label class="opcion-radio"><input type="radio" formControlName="mode" value="demo" />
+          <span><strong>Demo</strong><br /><span class="ayuda">Demo: datos sintéticos que se regeneran con cada semilla.</span></span></label>
+        <label class="opcion-radio"><input type="radio" formControlName="mode" value="online" />
+          <span><strong>Online</strong><br /><span class="ayuda">Online: precios reales de Binance, solo lectura.</span></span></label>
+      </fieldset>
+      <div class="campo">
+        <label for="b-coin">Moneda</label>
+        <select id="b-coin" formControlName="coinId">
+          @for (c of coins; track c.id) { <option [value]="c.id">{{ c.label }}</option> }
+        </select>
+      </div>
+      <div class="campo">
+        <label for="b-int">Intervalo</label>
+        <select id="b-int" formControlName="interval">
+          @for (i of intervals; track i) { <option [value]="i">{{ i }}</option> }
+        </select>
+      </div>
+      <div class="campo">
+        <label for="b-fast">Media rápida</label>
+        <input id="b-fast" type="number" formControlName="fast" [attr.aria-invalid]="err('fast') || form.hasError('fastSlow')" aria-describedby="b-fs" />
+        @if (err('fast')) { <p class="error">Entre 2 y 500.</p> }
+      </div>
+      <div class="campo">
+        <label for="b-slow">Media lenta</label>
+        <input id="b-slow" type="number" formControlName="slow" [attr.aria-invalid]="err('slow') || form.hasError('fastSlow')" aria-describedby="b-fs" />
+        @if (err('slow')) { <p class="error">Entre 2 y 500.</p> }
+      </div>
+      <div class="campo">
+        <label for="b-cash">Capital inicial (USD)</label>
+        <input id="b-cash" type="number" formControlName="initialCash" [attr.aria-invalid]="err('initialCash')" />
+        @if (err('initialCash')) { <p class="error">Entre 100 y 10,000,000.</p> }
+      </div>
+      @if (mode() === 'demo') {
+        <div class="campo">
+          <label for="b-seed">Semilla (opcional)</label>
+          <input id="b-seed" type="number" formControlName="seed" />
+          <p class="ayuda">Si la dejas vacía, el bot elige una.</p>
+        </div>
+      }
+    </div>
+    @if (form.hasError('fastSlow')) {
+      <p id="b-fs" class="aviso aviso-error" role="alert">La media rápida debe ser menor que la lenta.</p>
+    }
+    <div class="acciones">
+      <button type="submit" class="btn btn-primario" [disabled]="running() || svc.busy()">
+        <span class="icono" aria-hidden="true">play_arrow</span> Iniciar
+      </button>
+      <button type="button" class="btn btn-secundario" [disabled]="!running() || svc.busy()" (click)="stop()">
+        <span class="icono" aria-hidden="true">stop</span> Detener
+      </button>
+    </div>
+    @if (svc.actionError(); as e) { <p class="aviso aviso-error" role="alert">{{ e }}</p> }
+  </form>
+</section>
+
+<section class="tarjeta seccion" aria-labelledby="t-estado">
+  <h2 id="t-estado">Estado</h2>
+  @if (svc.status(); as s) {
+    <div aria-live="polite" role="status">
+      <span class="insignia" [class.corriendo]="s.state === 'running'" [class.apagado]="s.state === 'killed'">
+        <span class="icono" aria-hidden="true">{{ stateIcon[s.state] }}</span> {{ stateLabel[s.state] }}
+      </span>
+    </div>
+    <dl class="datos">
+      <div><dt>Modo</dt><dd>{{ s.mode === 'demo' ? 'Demo' : s.mode === 'online' ? 'Online' : '—' }}</dd></div>
+      <div><dt>Moneda</dt><dd>{{ s.symbol ?? '—' }} {{ s.interval ?? '' }}</dd></div>
+      <div><dt>Semilla</dt><dd>{{ s.seed ?? '—' }}</dd></div>
+      <div><dt>Inicio</dt><dd>{{ s.startedAt ? (s.startedAt | date: 'dd/MM/yyyy HH:mm:ss') : '—' }}</dd></div>
+      <div><dt>Velas procesadas</dt><dd>{{ s.candlesProcessed }}</dd></div>
+    </dl>
+    @if (s.error) { <p class="aviso aviso-error" role="alert">{{ s.error }}</p> }
+  } @else {
+    <p class="leyenda">Cargando estado…</p>
+  }
+</section>
+
+<section class="tarjeta seccion" aria-labelledby="t-graf">
+  <h2 id="t-graf">Mercado en vivo</h2>
+  <div #grafica class="grafica" role="img" aria-label="Gráfica de velas con entradas y salidas del bot"></div>
+  <h2>Curva de capital</h2>
+  <app-line-chart [points]="svc.equity()" label="Curva de capital del bot" />
+</section>
+
+@if (svc.status(); as s) {
+  <app-metrics-cards [metrics]="s.metrics" [capital]="s.equity" />
+
+  <section class="tarjeta seccion" aria-labelledby="t-riesgo">
+    <h2 id="t-riesgo">Riesgo</h2>
+    @if (killed()) {
+      <p class="aviso aviso-error aviso-kill" role="alert">
+        <span class="icono" aria-hidden="true">gpp_maybe</span>
+        Kill switch activado: el bot se apagó por superar la pérdida diaria máxima y cerró su posición.
+      </p>
+    }
+    <div>
+      <p id="b-riesgo-et" class="leyenda">Pérdida del día: {{ dayLossPct().toFixed(2) }} % de {{ limitPct() }} % permitido</p>
+      <div class="barra" [class.alta]="riskFill() >= 80" role="progressbar" aria-labelledby="b-riesgo-et"
+        aria-valuemin="0" [attr.aria-valuemax]="limitPct()" [attr.aria-valuenow]="+dayLossPct().toFixed(2)"
+        [attr.aria-valuetext]="dayLossPct().toFixed(2) + ' % de ' + limitPct() + ' %'">
+        <span [style.width.%]="riskFill()"></span>
+      </div>
+    </div>
+    @if (s.position; as p) {
+      <dl class="datos">
+        <div><dt>Posición abierta</dt><dd>{{ p.qty }}</dd></div>
+        <div><dt>Entrada</dt><dd>{{ money(p.entryPrice) }}</dd></div>
+        <div><dt>Stop</dt><dd>{{ money(p.stopPrice) }}</dd></div>
+      </dl>
+    } @else {
+      <p class="leyenda">Sin posición abierta.</p>
+    }
+  </section>
+}
+
+<section class="tarjeta seccion" aria-labelledby="t-ops">
+  <h2 id="t-ops">Operaciones</h2>
+  <app-trades-table [trades]="svc.trades()" />
+</section>
