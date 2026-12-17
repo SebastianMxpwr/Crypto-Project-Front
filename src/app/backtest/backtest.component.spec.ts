@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { BacktestComponent } from './backtest.component';
 import { BacktestService } from './backtest.service';
 import { WalkForwardResult } from '../bot/models';
-import { metrics } from '../bot/bot.service.spec';
+import { metrics } from '../bot/testing';
 
 vi.mock('lightweight-charts', () => ({
   LineSeries: {}, ColorType: { Solid: 'solid' },

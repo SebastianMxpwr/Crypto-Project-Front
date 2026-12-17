@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { BotComponent } from './bot.component';
 import { BotService } from './bot.service';
 import { BotStatus } from './models';
-import { status } from './bot.service.spec';
+import { status } from './testing';
 
 const chartMock = vi.hoisted(() => {
   const series = { setData: vi.fn(), applyOptions: vi.fn(), createPriceLine: vi.fn(), removePriceLine: vi.fn(), update: vi.fn() };
