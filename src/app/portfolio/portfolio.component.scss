@@ -2,3 +2,5 @@
 
 // En móvil el P/L y su % no caben en una línea.
 td .tendencia { flex-wrap: wrap; justify-content: flex-end; column-gap: .3rem; row-gap: 0; }
+.etiqueta-exito { color: var(--pv-exito); }
+.etiqueta-error { color: var(--pv-error); }
