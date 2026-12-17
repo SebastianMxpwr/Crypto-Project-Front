@@ -23,6 +23,7 @@ const RANGES: { value: HistoryRange; label: string }[] = [
   { value: '1y', label: '1 año' },
 ];
 const DEFAULT_RANGE: HistoryRange = '30d';
+const STEP_SECONDS: Record<string, number> = { '1h': 3600, '4h': 14400, '1d': 86400 };
 
 @Component({
   selector: 'app-coin-detail',
@@ -125,13 +126,18 @@ export class CoinDetailComponent {
       this.chart?.timeScale().fitContent();
     });
 
-    // Precio en vivo: solo toca la última vela (las velas nuevas vienen del back al recargar).
+    // Precio en vivo: el back solo manda velas cerradas, así que el precio abre (o actualiza) la vela en curso.
     effect(() => {
-      const price = this.coin()?.priceUsd;
+      const coin = this.coin();
       const s = this.series();
-      this.state();
-      if (!s || price == null || !this.last || this.last.close === price) return;
-      this.last = { ...this.last, close: price, high: Math.max(this.last.high, price), low: Math.min(this.last.low, price) };
+      const st = this.state();
+      if (!s || !coin || st.kind !== 'ok' || !this.last || this.last.close === coin.priceUsd) return;
+      const price = coin.priceUsd;
+      const step = STEP_SECONDS[st.data.interval] ?? 3600;
+      const bucket = Math.floor(Date.parse(coin.updatedAt) / 1000 / step) * step;
+      this.last = bucket > this.last.time
+        ? { time: bucket, open: this.last.close, high: Math.max(this.last.close, price), low: Math.min(this.last.close, price), close: price, volume: 0 }
+        : { ...this.last, close: price, high: Math.max(this.last.high, price), low: Math.min(this.last.low, price) };
       s.update({ ...this.last, time: this.last.time as UTCTimestamp });
     });
   }

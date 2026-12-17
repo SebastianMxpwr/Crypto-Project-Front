@@ -28,8 +28,8 @@ const history: CoinHistory = {
     { time: 2, open: 110, high: 150, low: 80, close: 120, volume: 1 },
   ],
 };
-const btc = (priceUsd: number) => ({
-  id: 'bitcoin', symbol: 'BTC', name: 'Bitcoin', priceUsd, change24hPct: 2, updatedAt: '2026-01-01T00:00:00Z',
+const btc = (priceUsd: number, updatedAt = '1970-01-01T00:00:02Z') => ({
+  id: 'bitcoin', symbol: 'BTC', name: 'Bitcoin', priceUsd, change24hPct: 2, updatedAt,
 });
 
 function setup(get: () => unknown) {
@@ -67,6 +67,15 @@ describe('CoinDetailComponent', () => {
     prices.set([btc(160)]);
     f.detectChanges();
     expect(chartMock.series.update).toHaveBeenCalledWith(expect.objectContaining({ time: 2, close: 160, high: 160 }));
+  });
+
+  it('un precio de un día posterior abre una vela nueva', () => {
+    const { f, prices } = setup(() => of(history));
+    f.detectChanges();
+    prices.set([btc(160, '1970-01-02T05:00:00Z')]);
+    f.detectChanges();
+    expect(chartMock.series.update).toHaveBeenCalledWith(
+      expect.objectContaining({ time: 86400, open: 120, high: 160, low: 120, close: 160 }));
   });
 
   it('el 404 muestra que la moneda no existe', () => {
