@@ -1,8 +1,3 @@
-.conexion { display: inline-flex; align-items: center; gap: .5rem; padding: .5rem 1rem; border-radius: 999px; background: var(--pv-campo); box-shadow: var(--pv-hundido); font-weight: 700; }
-.led.ok { color: var(--pv-exito); background: var(--pv-exito); }
-.led.mal { color: var(--pv-error); background: var(--pv-error); }
-.led.espera { color: #b45309; background: #b45309; }
-.aviso { margin-bottom: 1rem; }
 .tabla-precios tbody tr { transition: background-color .6s; }
 .tabla-precios tbody tr.destacada { background: var(--pv-primario-suave); transition: none; }
 .tabla-precios th[scope='row'] { text-align: left; text-transform: none; letter-spacing: 0; font-size: 1rem; color: var(--pv-texto); background: none; white-space: normal; }

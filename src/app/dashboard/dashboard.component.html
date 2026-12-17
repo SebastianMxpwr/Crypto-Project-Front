@@ -35,7 +35,7 @@
       <tbody>
         @for (p of prices(); track p.id) {
           <tr [class.destacada]="svc.changed().has(p.id)">
-            <th scope="row" class="nombre">{{ p.name }} <span class="etiqueta">{{ p.symbol }}</span></th>
+            <th scope="row" class="nombre"><a [routerLink]="['/coin', p.id]">{{ p.name }}</a> <span class="etiqueta">{{ p.symbol }}</span></th>
             <td class="num" data-label="Precio (USD)">{{ money(p.priceUsd) }}</td>
             <td class="num" data-label="Cambio 24 h">
               @if (p.change24hPct != null) {

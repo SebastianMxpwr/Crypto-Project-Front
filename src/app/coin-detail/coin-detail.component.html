@@ -1,0 +1,59 @@
+<a class="btn btn-secundario volver" routerLink="/"><span class="icono" aria-hidden="true">arrow_back</span> Tablero</a>
+
+@if (state().kind === 'notfound') {
+  <section class="tarjeta">
+    <div class="vacio">
+      <span class="icono" aria-hidden="true">search_off</span>
+      <p>No encontramos esa moneda.</p>
+      <a routerLink="/">Volver al tablero</a>
+    </div>
+  </section>
+}
+
+<section class="tarjeta" [hidden]="state().kind === 'notfound'">
+  <header class="encabezado">
+    <div>
+      <h1>{{ coin()?.name ?? id() }} @if (coin(); as c) { <span class="etiqueta">{{ c.symbol }}</span> }</h1>
+      @if (coin(); as c) {
+        <p class="precio">
+          {{ money(c.priceUsd) }}
+          @if (c.change24hPct != null) {
+            <span class="tendencia" [class.sube]="c.change24hPct >= 0" [class.baja]="c.change24hPct < 0">
+              <span aria-hidden="true">{{ c.change24hPct >= 0 ? '▲' : '▼' }}</span>
+              <span class="oculto">{{ c.change24hPct >= 0 ? 'Subió' : 'Bajó' }}</span>
+              {{ c.change24hPct >= 0 ? '+' : '' }}{{ c.change24hPct | number: '1.2-2' }} % en 24 h
+            </span>
+          }
+        </p>
+      } @else {
+        <p>Precio no disponible por ahora.</p>
+      }
+    </div>
+    <div class="conexion" aria-live="polite" role="status">
+      <span [class]="'led ' + (status() === 'en vivo' ? 'ok' : status() === 'sin conexión' ? 'mal' : 'espera')"></span>
+      <span>{{ status() === 'en vivo' ? 'En vivo' : status() === 'sin conexión' ? 'Sin conexión' : status() === 'reconectando' ? 'Reconectando…' : 'Conectando…' }}</span>
+    </div>
+  </header>
+
+  <div class="rangos" role="group" aria-label="Rango del historial">
+    @for (r of ranges; track r.value) {
+      <button type="button" class="btn btn-secundario" [attr.aria-pressed]="range() === r.value" (click)="setRange(r.value)">{{ r.label }}</button>
+    }
+  </div>
+
+  @if (state(); as st) {
+    @if (st.kind === 'loading') {
+      <p class="estado" role="status">Cargando historial…</p>
+    } @else if (st.kind === 'error') {
+      <div class="aviso aviso-error" role="alert">
+        {{ st.message }}
+        <button type="button" class="btn btn-secundario" (click)="reload()">Reintentar</button>
+      </div>
+    }
+  }
+
+  <div #grafica class="grafica" role="img" [attr.aria-label]="summary()" [hidden]="state().kind !== 'ok'"></div>
+  @if (summary()) {
+    <p class="resumen">{{ summary() }}</p>
+  }
+</section>
