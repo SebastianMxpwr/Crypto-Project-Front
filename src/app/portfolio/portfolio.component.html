@@ -1,0 +1,134 @@
+<header class="encabezado">
+  <div>
+    <h1>Portafolio simulado</h1>
+    <p class="leyenda">Registro manual de compras y ventas ficticias, con costo promedio y sin comisiones. No es asesoría financiera.</p>
+  </div>
+</header>
+
+<div aria-live="polite" role="status">
+  @if (error(); as e) { <p class="aviso aviso-error">{{ e }}</p> }
+</div>
+
+@if (totals(); as t) {
+  <dl class="metricas" aria-label="Totales del portafolio">
+    <div class="metrica"><dt>Costo</dt><dd>{{ money(t.costBasisUsd) }}</dd></div>
+    <div class="metrica"><dt>Valor</dt><dd>{{ m(t.valueUsd) }}</dd></div>
+    <div class="metrica"><dt>P/L no realizado</dt><dd [class.pos]="(t.unrealizedPnlUsd ?? 0) > 0" [class.neg]="(t.unrealizedPnlUsd ?? 0) < 0">{{ sm(t.unrealizedPnlUsd) }}</dd></div>
+    <div class="metrica"><dt>P/L realizado</dt><dd [class.pos]="t.realizedPnlUsd > 0" [class.neg]="t.realizedPnlUsd < 0">{{ sm(t.realizedPnlUsd) }}</dd></div>
+    <div class="metrica"><dt>P/L total</dt><dd [class.pos]="(t.totalPnlUsd ?? 0) > 0" [class.neg]="(t.totalPnlUsd ?? 0) < 0">{{ sm(t.totalPnlUsd) }}</dd></div>
+  </dl>
+}
+
+<section class="tarjeta seccion" aria-labelledby="p-nueva">
+  <h2 id="p-nueva">Registrar operación</h2>
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="formulario">
+      <div class="dos">
+        <div class="campo">
+          <label for="p-coin">Moneda</label>
+          <select id="p-coin" formControlName="coinId">
+            @for (c of coins; track c.id) { <option [value]="c.id">{{ c.label }}</option> }
+          </select>
+        </div>
+        <div class="campo">
+          <label for="p-side">Operación</label>
+          <select id="p-side" formControlName="side">
+            <option value="buy">Compra</option>
+            <option value="sell">Venta</option>
+          </select>
+        </div>
+      </div>
+      <div class="dos">
+        <div class="campo">
+          <label for="p-qty">Cantidad</label>
+          <input id="p-qty" type="number" step="any" min="0" formControlName="quantity" />
+        </div>
+        <div class="campo">
+          <label for="p-price">Precio USD (opcional)</label>
+          <input id="p-price" type="number" step="any" min="0" formControlName="priceUsd" aria-describedby="p-price-hint" />
+          <p id="p-price-hint" class="ayuda">{{ hint() === null ? 'Vacío = precio actual' : 'Precio actual: ' + money(hint()!) }}</p>
+        </div>
+      </div>
+      <div class="campo">
+        <label for="p-date">Fecha (opcional)</label>
+        <input id="p-date" type="datetime-local" formControlName="executedAt" />
+        <p class="ayuda">Solo con precio. Vacía = ahora.</p>
+      </div>
+    </div>
+    <div class="acciones">
+      <button type="submit" class="btn btn-primario" [disabled]="form.invalid || busy()">
+        <span class="icono" aria-hidden="true">add</span> Registrar
+      </button>
+    </div>
+  </form>
+</section>
+
+<section class="tarjeta seccion" aria-labelledby="p-pos">
+  <h2 id="p-pos">Posiciones</h2>
+  @if (positions().length === 0) {
+    <div class="vacio"><span class="icono" aria-hidden="true">account_balance_wallet</span><p>Sin posiciones todavía.</p></div>
+  } @else {
+    <div class="tabla-contenedor">
+      <table class="tabla tabla-resp">
+        <caption class="oculto">Posiciones por moneda</caption>
+        <thead>
+          <tr>
+            <th scope="col">Moneda</th><th scope="col" class="num">Cantidad</th><th scope="col" class="num">Costo prom.</th>
+            <th scope="col" class="num">Precio</th><th scope="col" class="num">Valor</th>
+            <th scope="col" class="num">P/L no realizado</th><th scope="col" class="num">P/L realizado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of positions(); track p.coinId) {
+            <tr>
+              <td class="nombre" data-label="Moneda">{{ p.symbol }} <span class="texto-suave">{{ p.name }}</span></td>
+              <td class="num" data-label="Cantidad">{{ p.quantity }}</td>
+              <td class="num" data-label="Costo prom.">{{ money(p.avgCostUsd) }}</td>
+              <td class="num" data-label="Precio">{{ m(p.priceUsd) }}</td>
+              <td class="num" data-label="Valor">{{ m(p.valueUsd) }}</td>
+              <td class="num" data-label="P/L no realizado">
+                <span [class]="'tendencia ' + tone(p.unrealizedPnlUsd)">{{ sm(p.unrealizedPnlUsd) }}@if (p.unrealizedPct !== null) { ({{ pct(p.unrealizedPct) }}) }</span>
+              </td>
+              <td class="num" data-label="P/L realizado"><span [class]="'tendencia ' + tone(p.realizedPnlUsd)">{{ sm(p.realizedPnlUsd) }}</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+<section class="tarjeta seccion" aria-labelledby="p-hist">
+  <h2 id="p-hist">Historial</h2>
+  @if (trades().length === 0) {
+    <div class="vacio"><span class="icono" aria-hidden="true">receipt_long</span><p>Sin operaciones todavía.</p></div>
+  } @else {
+    <div class="tabla-contenedor">
+      <table class="tabla tabla-resp">
+        <caption class="oculto">Historial de operaciones</caption>
+        <thead>
+          <tr>
+            <th scope="col">Fecha</th><th scope="col">Moneda</th><th scope="col">Tipo</th>
+            <th scope="col" class="num">Cantidad</th><th scope="col" class="num">Precio</th><th scope="col"><span class="oculto">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of trades(); track t.id) {
+            <tr>
+              <td data-label="Fecha">{{ t.executedAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td class="nombre" data-label="Moneda">{{ symbol(t.coinId) }}</td>
+              <td data-label="Tipo"><span class="etiqueta" [class.etiqueta-exito]="t.side === 'buy'" [class.etiqueta-error]="t.side === 'sell'">{{ t.side === 'buy' ? 'Compra' : 'Venta' }}</span></td>
+              <td class="num" data-label="Cantidad">{{ t.quantity }}</td>
+              <td class="num" data-label="Precio">{{ money(t.priceUsd) }}</td>
+              <td class="num">
+                <button type="button" class="btn btn-secundario mini" [disabled]="busy()" (click)="remove(t)" [attr.aria-label]="'Borrar operación ' + t.id">
+                  <span class="icono" aria-hidden="true">delete</span> Borrar
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

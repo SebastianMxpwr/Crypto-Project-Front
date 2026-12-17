@@ -8,6 +8,10 @@ export const routes: Routes = [
     loadComponent: () => import('./coin-detail/coin-detail.component').then((m) => m.CoinDetailComponent),
   },
   {
+    path: 'portfolio',
+    loadComponent: () => import('./portfolio/portfolio.component').then((m) => m.PortfolioComponent),
+  },
+  {
     path: 'bot',
     loadComponent: () => import('./bot/bot.component').then((m) => m.BotComponent),
   },
