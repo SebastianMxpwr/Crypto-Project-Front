@@ -3,6 +3,6 @@ export interface PriceSnapshot {
   symbol: string;
   name: string;
   priceUsd: number;
-  change24hPct: number;
+  change24hPct: number | null; // null si CoinGecko no lo manda
   updatedAt: string;
 }

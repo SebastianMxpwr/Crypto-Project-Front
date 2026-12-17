@@ -38,11 +38,15 @@
             <th scope="row" class="nombre">{{ p.name }} <span class="etiqueta">{{ p.symbol }}</span></th>
             <td class="num" data-label="Precio (USD)">{{ money(p.priceUsd) }}</td>
             <td class="num" data-label="Cambio 24 h">
-              <span class="tendencia" [class.sube]="p.change24hPct >= 0" [class.baja]="p.change24hPct < 0">
-                <span aria-hidden="true">{{ p.change24hPct >= 0 ? '▲' : '▼' }}</span>
-                <span class="oculto">{{ p.change24hPct >= 0 ? 'Subió' : 'Bajó' }}</span>
-                {{ p.change24hPct >= 0 ? '+' : '' }}{{ p.change24hPct | number: '1.2-2' }} %
-              </span>
+              @if (p.change24hPct != null) {
+                <span class="tendencia" [class.sube]="p.change24hPct >= 0" [class.baja]="p.change24hPct < 0">
+                  <span aria-hidden="true">{{ p.change24hPct >= 0 ? '▲' : '▼' }}</span>
+                  <span class="oculto">{{ p.change24hPct >= 0 ? 'Subió' : 'Bajó' }}</span>
+                  {{ p.change24hPct >= 0 ? '+' : '' }}{{ p.change24hPct | number: '1.2-2' }} %
+                </span>
+              } @else {
+                <span>—</span>
+              }
             </td>
             <td class="num" data-label="Actualizado">{{ p.updatedAt | date: 'HH:mm:ss' }}</td>
           </tr>
