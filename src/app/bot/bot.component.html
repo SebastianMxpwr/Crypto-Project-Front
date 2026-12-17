@@ -37,16 +37,6 @@
         </select>
       </div>
       <div class="campo">
-        <label for="b-fast">Media rápida</label>
-        <input id="b-fast" type="number" formControlName="fast" [attr.aria-invalid]="err('fast') || form.hasError('fastSlow')" aria-describedby="b-fs" />
-        @if (err('fast')) { <p class="error">Entre 2 y 500.</p> }
-      </div>
-      <div class="campo">
-        <label for="b-slow">Media lenta</label>
-        <input id="b-slow" type="number" formControlName="slow" [attr.aria-invalid]="err('slow') || form.hasError('fastSlow')" aria-describedby="b-fs" />
-        @if (err('slow')) { <p class="error">Entre 2 y 500.</p> }
-      </div>
-      <div class="campo">
         <label for="b-cash">Capital inicial (USD)</label>
         <input id="b-cash" type="number" formControlName="initialCash" [attr.aria-invalid]="err('initialCash')" />
         @if (err('initialCash')) { <p class="error">Entre 100 y 10,000,000.</p> }
@@ -59,9 +49,8 @@
         </div>
       }
     </div>
-    @if (form.hasError('fastSlow')) {
-      <p id="b-fs" class="aviso aviso-error" role="alert">La media rápida debe ser menor que la lenta.</p>
-    }
+    <h3>Estrategia</h3>
+    <app-strategy-picker idPrefix="b" [disabled]="running()" (choice)="choice.set($event)" />
     <div class="acciones">
       <button type="submit" class="btn btn-primario" [disabled]="running() || svc.busy()">
         <span class="icono" aria-hidden="true">play_arrow</span> Iniciar
@@ -85,6 +74,9 @@
     <dl class="datos">
       <div><dt>Modo</dt><dd>{{ s.mode === 'demo' ? 'Demo' : s.mode === 'online' ? 'Online' : '—' }}</dd></div>
       <div><dt>Moneda</dt><dd>{{ s.symbol ?? '—' }} {{ s.interval ?? '' }}</dd></div>
+      <div><dt>Estrategia</dt><dd>{{ s.strategyName ?? '—' }}</dd></div>
+      <div><dt>Parámetros</dt><dd>{{ paramsText(s.params) }}</dd></div>
+      <div><dt>Filtro de régimen</dt><dd>{{ s.strategy ? (s.regimeFilter ? 'Activo' : 'Inactivo') : '—' }}</dd></div>
       <div><dt>Semilla</dt><dd>{{ s.seed ?? '—' }}</dd></div>
       <div><dt>Inicio</dt><dd>{{ s.startedAt ? (s.startedAt | date: 'dd/MM/yyyy HH:mm:ss') : '—' }}</dd></div>
       <div><dt>Velas procesadas</dt><dd>{{ s.candlesProcessed }}</dd></div>

@@ -50,7 +50,7 @@ describe('BotService', () => {
 
   it('start con 409 expone el mensaje del back', async () => {
     post = () => Promise.resolve({ ok: false, status: 409, json: async () => ({ error: 'El bot ya está corriendo' }) });
-    await service.start({ mode: 'demo', coinId: 'bitcoin', interval: '1m', fast: 5, slow: 20, initialCash: 1000 });
+    await service.start({ mode: 'demo', coinId: 'bitcoin', interval: '1m', strategy: 'sma-cross', params: {}, regimeFilter: false, initialCash: 1000 });
     expect(service.actionError()).toBe('El bot ya está corriendo');
     expect(service.busy()).toBe(false);
   });

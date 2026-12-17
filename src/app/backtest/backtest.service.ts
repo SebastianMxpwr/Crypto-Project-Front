@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../environments/environment';
-import { BacktestRequest, BacktestResult, WalkForwardRequest, WalkForwardResult } from '../bot/models';
+import { BacktestRequest, BacktestResult, CompareRequest, CompareResult, WalkForwardRequest, WalkForwardResult } from '../bot/models';
 
 @Injectable({ providedIn: 'root' })
 export class BacktestService {
@@ -10,6 +10,10 @@ export class BacktestService {
 
   walkForward(req: WalkForwardRequest): Promise<WalkForwardResult> {
     return this.post('/api/backtest/walkforward', req);
+  }
+
+  compare(req: CompareRequest): Promise<CompareResult> {
+    return this.post('/api/backtest/compare', req);
   }
 
   /** Lanza Error con el mensaje del back (400) o uno genérico. */

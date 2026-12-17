@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { BotComponent } from './bot.component';
 import { BotService } from './bot.service';
 import { BotStatus } from './models';
-import { status } from './testing';
+import { fakeStrategies, status } from './testing';
 
 const chartMock = vi.hoisted(() => {
   const series = { setData: vi.fn(), applyOptions: vi.fn(), createPriceLine: vi.fn(), removePriceLine: vi.fn(), update: vi.fn() };
@@ -24,20 +24,32 @@ function setup(st: BotStatus | null) {
     connection: signal('en vivo'), actionError: signal<string | null>(null), busy: signal(false),
     start: vi.fn(), stop: vi.fn(),
   };
-  TestBed.configureTestingModule({ providers: [{ provide: BotService, useValue: svc }] });
+  TestBed.configureTestingModule({ providers: [{ provide: BotService, useValue: svc }, fakeStrategies] });
   const f = TestBed.createComponent(BotComponent);
   f.detectChanges();
   return { f, svc, el: f.nativeElement as HTMLElement };
 }
 
 describe('BotComponent', () => {
-  it('impide iniciar con media rápida >= lenta', () => {
+  it('start manda strategy, params y regimeFilter (sin fast/slow)', () => {
     const { f, svc, el } = setup(status());
-    f.componentInstance['form'].patchValue({ fast: 30, slow: 20 });
-    (el.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    (el.querySelector('input[type=checkbox]') as HTMLInputElement).click();
     f.detectChanges();
+    (el.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    const req = svc.start.mock.calls[0][0];
+    expect(req).toMatchObject({ strategy: 'sma-cross', params: { fast: 20, slow: 50 }, regimeFilter: true });
+    expect(req).not.toHaveProperty('fast');
+    expect(req).not.toHaveProperty('slow');
+  });
+
+  it('no inicia si la estrategia es inválida', () => {
+    const { f, svc, el } = setup(status());
+    const fast = el.querySelector('#b-fast') as HTMLInputElement;
+    fast.value = '90';
+    fast.dispatchEvent(new Event('input'));
+    f.detectChanges();
+    (el.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
     expect(svc.start).not.toHaveBeenCalled();
-    expect(el.textContent).toContain('La media rápida debe ser menor que la lenta');
   });
 
   it('con status killed muestra el aviso del kill switch', () => {

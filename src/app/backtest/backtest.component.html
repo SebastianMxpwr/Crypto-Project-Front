@@ -8,6 +8,7 @@
 <div class="pestanas" role="group" aria-label="Tipo de prueba">
   <button type="button" class="btn btn-secundario" [attr.aria-pressed]="tab() === 'simple'" (click)="setTab('simple')">Prueba simple</button>
   <button type="button" class="btn btn-secundario" [attr.aria-pressed]="tab() === 'wf'" (click)="setTab('wf')">Walk-forward</button>
+  <button type="button" class="btn btn-secundario" [attr.aria-pressed]="tab() === 'compare'" (click)="setTab('compare')">Comparar</button>
 </div>
 
 <section class="tarjeta" aria-labelledby="t-form">
@@ -42,27 +43,18 @@
           </div>
         }
         <div class="campo">
-          <label for="s-fast">Media rápida</label>
-          <input id="s-fast" type="number" formControlName="fast" [attr.aria-invalid]="bad(simpleForm.controls.fast) || simpleForm.hasError('fastSlow')" />
-        </div>
-        <div class="campo">
-          <label for="s-slow">Media lenta</label>
-          <input id="s-slow" type="number" formControlName="slow" [attr.aria-invalid]="bad(simpleForm.controls.slow) || simpleForm.hasError('fastSlow')" />
-        </div>
-        <div class="campo">
           <label for="s-cash">Capital inicial (USD)</label>
           <input id="s-cash" type="number" formControlName="initialCash" [attr.aria-invalid]="bad(simpleForm.controls.initialCash)" />
           @if (bad(simpleForm.controls.initialCash)) { <p class="error">Entre 100 y 10,000,000.</p> }
         </div>
       </div>
-      @if (simpleForm.hasError('fastSlow')) {
-        <p class="aviso aviso-error" role="alert">La media rápida debe ser menor que la lenta.</p>
-      }
+      <h3>Estrategia</h3>
+      <app-strategy-picker idPrefix="s" (choice)="simpleChoice.set($event)" />
       <div class="acciones">
-        <button type="submit" class="btn btn-primario" [disabled]="loading()">Ejecutar</button>
+        <button type="submit" class="btn btn-primario" [disabled]="loading() || !simpleChoice()">Ejecutar</button>
       </div>
     </form>
-  } @else {
+  } @else if (tab() === 'wf') {
     <form [formGroup]="wfForm" (ngSubmit)="runWf()" novalidate>
       <h2 id="t-form">Walk-forward</h2>
       <div class="formulario">
@@ -91,13 +83,46 @@
           @if (bad(wfForm.controls.initialCash)) { <p class="error">Entre 100 y 10,000,000.</p> }
         </div>
       </div>
+      <h3>Estrategia</h3>
+      <app-strategy-picker idPrefix="w" [withParams]="false" (choice)="wfChoice.set($event)" />
+      <p class="leyenda">La rejilla de parámetros la define el servidor; aquí solo eliges estrategia y filtro.</p>
       <div class="acciones">
-        <button type="submit" class="btn btn-primario" [disabled]="loading()">Ejecutar</button>
+        <button type="submit" class="btn btn-primario" [disabled]="loading() || !wfChoice()">Ejecutar</button>
+      </div>
+    </form>
+  } @else {
+    <form [formGroup]="cmpForm" (ngSubmit)="runCompare()" novalidate>
+      <h2 id="t-form">Comparar estrategias</h2>
+      <div class="formulario">
+        <div class="campo">
+          <label for="c-coin">Moneda</label>
+          <select id="c-coin" formControlName="coinId">@for (c of coins; track c.id) { <option [value]="c.id">{{ c.label }}</option> }</select>
+        </div>
+        <div class="campo">
+          <label for="c-int">Intervalo</label>
+          <select id="c-int" formControlName="interval">@for (i of intervals; track i) { <option [value]="i">{{ i }}</option> }</select>
+        </div>
+        <div class="campo"><label for="c-from">Desde</label><input id="c-from" type="date" formControlName="from" /></div>
+        <div class="campo">
+          <label for="c-cash">Capital inicial (USD)</label>
+          <input id="c-cash" type="number" formControlName="initialCash" [attr.aria-invalid]="bad(cmpForm.controls.initialCash)" />
+          @if (bad(cmpForm.controls.initialCash)) { <p class="error">Entre 100 y 10,000,000.</p> }
+        </div>
+        <div class="campo">
+          <label class="opcion-radio"><input type="checkbox" formControlName="includeHoldout" aria-describedby="c-hold-ayuda" />
+            <span><strong>Incluir el año reservado</strong></span></label>
+          <p id="c-hold-ayuda" class="ayuda">Por omisión el último año se deja fuera para confirmar ahí la estrategia elegida.</p>
+        </div>
+      </div>
+      <div class="acciones">
+        <button type="submit" class="btn btn-primario" [disabled]="loading()">Comparar</button>
       </div>
     </form>
   }
   <div aria-live="polite" role="status">
-    @if (loading()) {
+    @if (loading() && tab() === 'compare') {
+      <p class="leyenda">Corriendo 6 walk-forward, puede tardar ~30 s</p>
+    } @else if (loading()) {
       <p class="leyenda">Ejecutando… La primera vez con Binance puede tardar unos 20 segundos mientras se descargan los datos.</p>
     }
   </div>
@@ -123,7 +148,7 @@
         <caption class="oculto">Ventanas de walk-forward</caption>
         <thead>
           <tr>
-            <th scope="col">Ventana</th><th scope="col">Fechas de prueba</th><th scope="col">Medias elegidas</th>
+            <th scope="col">Ventana</th><th scope="col">Fechas de prueba</th><th scope="col">Parámetros elegidos</th>
             <th scope="col" class="num">Sharpe entrenamiento</th><th scope="col" class="num">Retorno prueba</th><th scope="col" class="num">Operaciones</th>
           </tr>
         </thead>
@@ -132,12 +157,52 @@
             <tr>
               <td data-label="Ventana">{{ w.index }}@if (w.killSwitch) { <span class="etiqueta">Apagado por riesgo</span> }</td>
               <td data-label="Fechas de prueba">{{ w.testFrom | date: 'dd/MM/yyyy' }} – {{ w.testTo | date: 'dd/MM/yyyy' }}</td>
-              <td data-label="Medias elegidas">{{ w.fast !== null && w.slow !== null ? w.fast + ' / ' + w.slow : '—' }}</td>
+              <td data-label="Parámetros elegidos">{{ paramsText(w.params) }}</td>
               <td class="num" data-label="Sharpe entrenamiento">{{ w.trainSharpe === null ? '—' : w.trainSharpe.toFixed(2) }}</td>
               <td class="num" data-label="Retorno prueba"><span class="tendencia" [class.sube]="w.testReturnPct >= 0" [class.baja]="w.testReturnPct < 0">{{ pct(w.testReturnPct) }}</span></td>
               <td class="num" data-label="Operaciones">{{ w.testTrades }}</td>
             </tr>
           }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}
+
+@if (tab() === 'compare' && cmp(); as r) {
+  <section class="seccion" aria-label="Resultados de la comparación">
+    <p class="aviso aviso-error" role="note">{{ r.note }}</p>
+    <p class="nota">Periodo: {{ r.from | date: 'dd/MM/yyyy' }} – {{ r.to | date: 'dd/MM/yyyy' }} · {{ r.windows }} ventanas walk-forward.</p>
+    <div class="tarjeta tabla-contenedor">
+      <table class="tabla tabla-resp">
+        <caption class="oculto">Comparación de estrategias, ordenadas por retorno</caption>
+        <thead>
+          <tr>
+            <th scope="col">Estrategia</th><th scope="col">Filtro</th><th scope="col" class="num">Retorno</th>
+            <th scope="col" class="num">Caída máx.</th><th scope="col" class="num">Sharpe</th><th scope="col" class="num">Operaciones</th>
+            <th scope="col" class="num">Ganadoras</th><th scope="col" class="num">Factor de beneficio</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of r.rows; track $index) {
+            <tr>
+              <td class="nombre" data-label="Estrategia">{{ row.name }}</td>
+              <td data-label="Filtro">{{ row.regimeFilter ? 'Sí' : 'No' }}</td>
+              <td class="num" data-label="Retorno"><span class="tendencia" [class.sube]="row.metrics.totalReturnPct >= 0" [class.baja]="row.metrics.totalReturnPct < 0">{{ pct(row.metrics.totalReturnPct) }}</span></td>
+              <td class="num" data-label="Caída máx.">{{ row.metrics.maxDrawdownPct.toFixed(2) }} %</td>
+              <td class="num" data-label="Sharpe">{{ row.metrics.sharpe.toFixed(2) }}</td>
+              <td class="num" data-label="Operaciones">{{ row.metrics.trades }}</td>
+              <td class="num" data-label="Ganadoras">{{ row.metrics.winRatePct.toFixed(1) }} %</td>
+              <td class="num" data-label="Factor de beneficio">{{ row.metrics.profitFactor === null ? '—' : row.metrics.profitFactor.toFixed(2) }}</td>
+            </tr>
+          }
+          <tr class="referencia">
+            <td class="nombre" data-label="Estrategia">Comprar y mantener</td>
+            <td data-label="Filtro">—</td>
+            <td class="num" data-label="Retorno"><span class="tendencia" [class.sube]="r.buyHoldReturnPct >= 0" [class.baja]="r.buyHoldReturnPct < 0">{{ pct(r.buyHoldReturnPct) }}</span></td>
+            <td class="num" data-label="Caída máx.">—</td><td class="num" data-label="Sharpe">—</td><td class="num" data-label="Operaciones">—</td>
+            <td class="num" data-label="Ganadoras">—</td><td class="num" data-label="Factor de beneficio">—</td>
+          </tr>
         </tbody>
       </table>
     </div>
