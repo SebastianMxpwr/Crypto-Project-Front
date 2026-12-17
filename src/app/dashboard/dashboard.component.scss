@@ -1,0 +1,17 @@
+.conexion { display: inline-flex; align-items: center; gap: .5rem; padding: .5rem 1rem; border-radius: 999px; background: var(--pv-campo); box-shadow: var(--pv-hundido); font-weight: 700; }
+.led.ok { color: var(--pv-exito); background: var(--pv-exito); }
+.led.mal { color: var(--pv-error); background: var(--pv-error); }
+.led.espera { color: #b45309; background: #b45309; }
+.aviso { margin-bottom: 1rem; }
+.tabla-precios tbody tr { transition: background-color .6s; }
+.tabla-precios tbody tr.destacada { background: var(--pv-primario-suave); transition: none; }
+.tabla-precios th[scope='row'] { text-align: left; text-transform: none; letter-spacing: 0; font-size: 1rem; color: var(--pv-texto); background: none; white-space: normal; }
+.tabla-precios .etiqueta { margin-left: .4rem; }
+
+@media (max-width: 600px) {
+  .tabla-precios thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .tabla-precios, .tabla-precios tbody { display: block; }
+  .tabla-precios tr { display: block; padding: .75rem 1rem; border-bottom: 1px solid var(--pv-borde); }
+  .tabla-precios th[scope='row'], .tabla-precios td { display: flex; justify-content: space-between; align-items: center; padding: .25rem 0; border: none; }
+  .tabla-precios td::before { content: attr(data-label); color: var(--pv-texto-suave); font-weight: 600; }
+}

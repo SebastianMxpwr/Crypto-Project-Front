@@ -1,0 +1,18 @@
+<div class="shell">
+  <nav class="menu" aria-label="Principal">
+    <div class="marca"><span class="icono" aria-hidden="true">monitoring</span> CryptoPulse</div>
+    <a class="opcion" routerLink="/" routerLinkActive="activa" [routerLinkActiveOptions]="{ exact: true }">
+      <span class="icono" aria-hidden="true">dashboard</span> Tablero
+    </a>
+    <button type="button" class="btn btn-secundario tema" (click)="toggleTheme()">
+      <span class="icono" aria-hidden="true">contrast</span> Cambiar tema
+    </button>
+  </nav>
+  <div class="contenido">
+    <main><router-outlet /></main>
+    <footer>
+      <p>Datos de <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a></p>
+      <p>Simulación educativa. No es asesoría financiera.</p>
+    </footer>
+  </div>
+</div>

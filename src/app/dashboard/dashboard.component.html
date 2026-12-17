@@ -1,0 +1,53 @@
+<header class="encabezado">
+  <div>
+    <h1>Tablero</h1>
+    <p>Precios de criptomonedas en tiempo real.</p>
+  </div>
+  <div class="conexion" aria-live="polite" role="status">
+    <span class="led" [class]="'led ' + (status() === 'en vivo' ? 'ok' : status() === 'sin conexión' ? 'mal' : 'espera')"></span>
+    <span>{{ status() === 'en vivo' ? 'En vivo' : status() === 'sin conexión' ? 'Sin conexión' : status() === 'reconectando' ? 'Reconectando…' : 'Conectando…' }}</span>
+  </div>
+</header>
+
+@if (status() === 'sin conexión') {
+  <p class="aviso aviso-error" role="alert">
+    No se pudo conectar con el servidor de precios. Reintentando automáticamente…
+  </p>
+}
+
+<section class="tarjeta tabla-contenedor">
+  @if (prices().length === 0) {
+    <div class="vacio">
+      <span class="icono" aria-hidden="true">{{ status() === 'sin conexión' ? 'cloud_off' : 'hourglass_top' }}</span>
+      <p>{{ status() === 'sin conexión' ? 'Sin datos por ahora.' : 'Cargando precios…' }}</p>
+    </div>
+  } @else {
+    <table class="tabla tabla-precios">
+      <caption class="oculto">Precios actuales de criptomonedas en dólares</caption>
+      <thead>
+        <tr>
+          <th scope="col">Moneda</th>
+          <th scope="col" class="num">Precio (USD)</th>
+          <th scope="col" class="num">Cambio 24 h</th>
+          <th scope="col" class="num">Actualizado</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of prices(); track p.id) {
+          <tr [class.destacada]="svc.changed().has(p.id)">
+            <th scope="row" class="nombre">{{ p.name }} <span class="etiqueta">{{ p.symbol }}</span></th>
+            <td class="num" data-label="Precio (USD)">{{ money(p.priceUsd) }}</td>
+            <td class="num" data-label="Cambio 24 h">
+              <span class="tendencia" [class.sube]="p.change24hPct >= 0" [class.baja]="p.change24hPct < 0">
+                <span aria-hidden="true">{{ p.change24hPct >= 0 ? '▲' : '▼' }}</span>
+                <span class="oculto">{{ p.change24hPct >= 0 ? 'Subió' : 'Bajó' }}</span>
+                {{ p.change24hPct >= 0 ? '+' : '' }}{{ p.change24hPct | number: '1.2-2' }} %
+              </span>
+            </td>
+            <td class="num" data-label="Actualizado">{{ p.updatedAt | date: 'HH:mm:ss' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>

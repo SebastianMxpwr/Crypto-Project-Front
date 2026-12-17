@@ -1,1 +1,82 @@
-/* You can add global styles to this file, and also import other style files */
+/* Sistema de diseño neumórfico (Tactile Slate claro / violeta neón oscuro). Solo variables --pv-*. */
+:root {
+  --pv-primario: #0058be; --pv-primario-hover: #004395; --pv-primario-suave: #d8e2ff; --pv-sobre-primario: #ffffff;
+  --pv-cafe: #e0e5ec; --pv-cafe-medio: #d1d9e6; --pv-sobre-cafe: #2d3748;
+  --pv-fondo: #e0e5ec; --pv-superficie: #e0e5ec; --pv-superficie-alt: #d7dde6;
+  --pv-borde: rgb(163 177 198 / 40%); --pv-texto: #2d3748; --pv-texto-suave: #4a5568;
+  --pv-exito: #047857; --pv-exito-suave: #d1f0e2; --pv-error: #c53030; --pv-error-suave: #f8dcdc;
+  --pv-radio: 1rem; --pv-radio-grande: 1.5rem;
+  --pv-sombra: -6px -6px 22px rgb(255 255 255 / 66%), 6px 6px 14px rgb(163 177 198 / 72%);
+  --pv-sombra-alta: -9px -9px 32px rgb(255 255 255 / 70%), 9px 9px 20px rgb(163 177 198 / 82%);
+  --pv-sombra-chip: -3px -3px 13px rgb(255 255 255 / 63%), 3px 3px 8px rgb(163 177 198 / 55%);
+  --pv-sombra-primario: -5px -5px 19px rgb(255 255 255 / 49%), 5px 5px 12px rgb(59 130 246 / 38%);
+  --pv-hundido: inset 4px 4px 8px rgb(163 177 198 / 66%), inset -4px -4px 13px rgb(255 255 255 / 66%);
+  --pv-hundido-foco: inset 2px 2px 5px rgb(59 130 246 / 44%), inset -2px -2px 8px rgb(255 255 255 / 56%);
+  --pv-campo: #e0e5ec; --pv-campo-foco: #e0e5ec; --pv-boton: #e0e5ec; --pv-boton-hover: #e0e5ec; --pv-chip: #e0e5ec;
+  --pv-velo: rgb(45 55 72 / 45%);
+  --pv-primario-fondo: linear-gradient(145deg, #005ac2, #004da7);
+  --pv-fuente: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --pv-fuente-titulos: var(--pv-fuente);
+  color-scheme: light;
+}
+
+:root[data-tema="oscuro"] {
+  --pv-primario: #ff3b88; --pv-primario-hover: #f472b6; --pv-primario-suave: #2a1535; --pv-sobre-primario: #1a0a14;
+  --pv-primario-fondo: linear-gradient(135deg, #f472b6, #ec4899);
+  --pv-cafe: #120e20; --pv-cafe-medio: #1d1633; --pv-sobre-cafe: #c4b5fd;
+  --pv-fondo: #0c0915; --pv-superficie: #161126; --pv-superficie-alt: #1d1633;
+  --pv-borde: rgb(255 255 255 / 6%); --pv-texto: #ffffff; --pv-texto-suave: #a78bfa;
+  --pv-exito: #34d399; --pv-exito-suave: #0f2a24; --pv-error: #fb7185; --pv-error-suave: #2e1226;
+  --pv-sombra: -5px -5px 22px rgb(168 85 247 / 6%), 6px 6px 16px rgb(0 0 0 / 82%);
+  --pv-sombra-alta: -8px -8px 32px rgb(168 85 247 / 10%), 9px 9px 24px rgb(0 0 0 / 99%);
+  --pv-sombra-chip: -3px -3px 13px rgb(168 85 247 / 5%), 3px 3px 8px rgb(0 0 0 / 77%);
+  --pv-sombra-primario: -4px -4px 19px rgb(236 72 153 / 18%), 5px 5px 14px rgb(0 0 0 / 94%);
+  --pv-hundido: inset 4px 4px 9px rgb(0 0 0 / 94%), inset -3px -3px 13px rgb(168 85 247 / 8%);
+  --pv-hundido-foco: inset 4px 4px 9px rgb(0 0 0 / 94%), inset -3px -3px 13px rgb(255 59 136 / 24%);
+  --pv-campo: #0e0a18; --pv-campo-foco: #100c1d; --pv-boton: #1c1532; --pv-boton-hover: #231a3d; --pv-chip: #22183d;
+  --pv-velo: rgb(12 9 21 / 80%);
+  --pv-fuente-titulos: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--pv-fondo); color: var(--pv-texto); font-family: var(--pv-fuente); font-size: 16px; line-height: 1.45; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { margin: 0; line-height: 1.2; font-family: var(--pv-fuente-titulos); letter-spacing: -.01em; }
+h1 { font-size: 1.6rem; font-weight: 800; }
+a { color: var(--pv-primario); }
+
+.icono { font-family: "Material Symbols Rounded"; font-size: 1.35em; line-height: 1; font-weight: normal; font-style: normal; display: inline-block; vertical-align: middle; user-select: none; font-variation-settings: "FILL" 0, "wght" 500; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; padding: .55rem 1.1rem; border: 1px solid transparent; border-radius: var(--pv-radio); font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; transition: background-color .15s, box-shadow .15s; }
+.btn:active:not(:disabled) { box-shadow: var(--pv-hundido); }
+.btn:focus-visible { outline: 2px solid var(--pv-primario); outline-offset: 2px; }
+.btn-secundario { background: var(--pv-boton); color: var(--pv-texto); box-shadow: var(--pv-sombra-chip); }
+.btn-secundario:hover:not(:disabled) { background: var(--pv-boton-hover); color: var(--pv-primario); box-shadow: var(--pv-sombra); }
+
+.tarjeta { background: var(--pv-superficie); border-radius: var(--pv-radio-grande); box-shadow: var(--pv-sombra); padding: 1.25rem; }
+.aviso { padding: .7rem .9rem; border-radius: var(--pv-radio); font-weight: 600; }
+.aviso-error { background: var(--pv-error-suave); color: var(--pv-error); }
+.etiqueta { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .78rem; font-weight: 700; background: var(--pv-superficie-alt); color: var(--pv-texto-suave); }
+.encabezado { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+.encabezado p { margin: .25rem 0 0; color: var(--pv-texto-suave); }
+
+.tendencia { display: inline-flex; align-items: center; gap: .3rem; font-size: .9rem; font-weight: 800; }
+.tendencia.sube { color: var(--pv-exito); }
+.tendencia.baja { color: var(--pv-error); }
+.led { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; box-shadow: 0 0 6px currentColor; }
+
+.vacio { display: flex; flex-direction: column; align-items: center; gap: .5rem; padding: 2.5rem 1rem; color: var(--pv-texto-suave); text-align: center; }
+.vacio .icono { font-size: 2.4rem; color: var(--pv-primario); }
+.vacio p { margin: 0; }
+
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.tabla-contenedor { padding: 0; overflow-x: auto; position: relative; }
+.tabla { width: 100%; border-collapse: collapse; }
+.tabla th, .tabla td { padding: .7rem 1rem; text-align: left; border-bottom: 1px solid var(--pv-borde); vertical-align: middle; }
+.tabla th { font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--pv-texto-suave); background: var(--pv-superficie-alt); white-space: nowrap; }
+.tabla tbody tr:last-child td, .tabla tbody tr:last-child th { border-bottom: none; }
+.tabla .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tabla .nombre { font-weight: 700; }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--pv-cafe-medio); border-radius: 999px; }
